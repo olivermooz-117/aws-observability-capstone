@@ -11,7 +11,7 @@ SERVICE = os.environ.get('SERVICE', 'obs-app-service')
 SNS_TOPIC = os.environ.get('SNS_TOPIC')
 
 def lambda_handler(event, context):
-    # GUARD: Only run if the state is ALARM, not OK
+    # GUARD: Only run if state is ALARM
     state = event['detail']['state']['value']
     if state != 'ALARM':
         print(f"State is {state}, skipping remediation.")
@@ -37,6 +37,6 @@ def lambda_handler(event, context):
         sns.publish(
             TopicArn=SNS_TOPIC,
             Subject=f'[ALARM] {alarm}',
-            Message=json.dumps({'alarm': alarm, 'reason': reason, 'actions': actions}, indent=2)
+            Message=json.dumps({'alarm': alarm, 'reason': reason, 'actions': actions}, indent=2, ensure_ascii=False)
         )
     return {'alarm': alarm, 'actions': actions}

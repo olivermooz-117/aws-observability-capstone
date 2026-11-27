@@ -1,0 +1,7 @@
+{
+  "RoleARN": "arn:aws:iam::325657596892:role/FirehoseDeliveryRole",
+  "BucketARN": "arn:aws:s3:::obs-longterm-logs-325657596892",
+  "Prefix": "logs/year=!{timestamp:yyyy}/month=!{timestamp:MM}/day=!{timestamp:dd}/",
+  "ErrorOutputPrefix": "errors/!{firehose:error-output-type}/",
+  "BufferingHints": { "SizeInMBs": 5, "IntervalInSeconds": 60 }
+}

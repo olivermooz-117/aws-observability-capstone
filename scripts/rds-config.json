@@ -1,11 +1,14 @@
 {
   "DBInstanceIdentifier": "obs-mysql-db",
-  "DBInstanceClass": "db.t3.micro",
+  "DBInstanceClass": "db.t3.small",
   "Engine": "mysql",
   "AllocatedStorage": 20,
   "MasterUsername": "admin",
   "BackupRetentionPeriod": 1,
   "MultiAZ": false,
-  "PubliclyAccessible": true,
-  "EnabledCloudwatchLogsExports": ["error", "slowquery"]
+  "PubliclyAccessible": false,
+  "EnabledCloudwatchLogsExports": ["error", "slowquery"],
+  "EnablePerformanceInsights": true,
+  "PerformanceInsightsRetentionPeriod": 7,
+  "MonitoringInterval": 60
 }

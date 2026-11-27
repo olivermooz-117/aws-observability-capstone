@@ -1,0 +1,8 @@
+{
+  "source": ["aws.cloudwatch"],
+  "detail-type": ["CloudWatch Alarm State Change"],
+  "detail": {
+    "state": { "value": ["ALARM"] },
+    "alarmName": ["ECS-HighCPU", "ALB-High5xxRate", "App-ErrorCount"]
+  }
+}
