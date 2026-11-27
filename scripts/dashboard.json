@@ -1,0 +1,124 @@
+{
+    "widgets": [
+        {
+            "type": "metric",
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 6,
+            "properties": {
+                "title": "ALB Requests & 5xx",
+                "metrics": [
+                    [
+                        "AWS/ApplicationELB",
+                        "RequestCount",
+                        "LoadBalancer",
+                        "app/obs-capstone-alb/715916f98c0f45c7",
+                        {
+                            "stat": "Sum"
+                        }
+                    ],
+                    [
+                        ".",
+                        "HTTPCode_ELB_5XX_Count",
+                        ".",
+                        ".",
+                        {
+                            "stat": "Sum",
+                            "yAxis": "right"
+                        }
+                    ]
+                ],
+                "period": 300,
+                "view": "timeSeries",
+                "region": "us-east-2"
+            }
+        },
+        {
+            "type": "metric",
+            "x": 12,
+            "y": 0,
+            "width": 12,
+            "height": 6,
+            "properties": {
+                "title": "ECS CPU / Memory",
+                "metrics": [
+                    [
+                        "AWS/ECS",
+                        "CPUUtilization",
+                        "ClusterName",
+                        "obs-app-cluster",
+                        "ServiceName",
+                        "obs-app-service"
+                    ],
+                    [
+                        ".",
+                        "MemoryUtilization",
+                        ".",
+                        ".",
+                        ".",
+                        "."
+                    ]
+                ],
+                "period": 300,
+                "view": "timeSeries",
+                "region": "us-east-2"
+            }
+        },
+        {
+            "type": "metric",
+            "x": 0,
+            "y": 6,
+            "width": 12,
+            "height": 6,
+            "properties": {
+                "title": "RDS Connections & Latency",
+                "metrics": [
+                    [
+                        "AWS/RDS",
+                        "DatabaseConnections",
+                        "DBInstanceIdentifier",
+                        "obs-mysql-db"
+                    ],
+                    [
+                        ".",
+                        "ReadLatency",
+                        ".",
+                        ".",
+                        {
+                            "yAxis": "right"
+                        }
+                    ],
+                    [
+                        ".",
+                        "WriteLatency",
+                        ".",
+                        ".",
+                        {
+                            "yAxis": "right"
+                        }
+                    ]
+                ],
+                "period": 300,
+                "view": "timeSeries",
+                "region": "us-east-2"
+            }
+        },
+        {
+            "type": "alarm",
+            "x": 12,
+            "y": 6,
+            "width": 12,
+            "height": 6,
+            "properties": {
+                "title": "Alarm Overview",
+                "alarms": [
+                    "arn:aws:cloudwatch:us-east-2:325657596892:alarm:ECS-HighCPU",
+                    "arn:aws:cloudwatch:us-east-2:325657596892:alarm:ALB-High5xxRate",
+                    "arn:aws:cloudwatch:us-east-2:325657596892:alarm:App-ErrorCount"
+                ],
+                "region": "us-east-2"
+            }
+        }
+    ]
+}

@@ -1,32 +1,58 @@
 [
-  {
-    "AlarmName": "ECS-HighCPU",
-    "MetricName": "CPUUtilization",
-    "Namespace": "AWS/ECS",
-    "Statistic": "Average",
-    "Period": 300,
-    "EvaluationPeriods": 2,
-    "Threshold": 80.0,
-    "ComparisonOperator": "GreaterThanThreshold"
-  },
-  {
-    "AlarmName": "App-ErrorCount",
-    "MetricName": "ErrorCount",
-    "Namespace": "Custom/App",
-    "Statistic": "Sum",
-    "Period": 300,
-    "EvaluationPeriods": 1,
-    "Threshold": 10.0,
-    "ComparisonOperator": "GreaterThanThreshold"
-  },
-  {
-    "AlarmName": "ALB-High5xxRate",
-    "MetricName": "HTTPCode_ELB_5XX_Count",
-    "Namespace": "AWS/ApplicationELB",
-    "Statistic": "Sum",
-    "Period": 300,
-    "EvaluationPeriods": 1,
-    "Threshold": 5.0,
-    "ComparisonOperator": "GreaterThanOrEqualToThreshold"
-  }
+    {
+        "AlarmName": "ALB-High5xxRate",
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HTTPCode_ELB_5XX_Count",
+        "Dimensions": [
+            {
+                "Name": "LoadBalancer",
+                "Value": "app/obs-capstone-alb/715916f98c0f45c7"
+            }
+        ],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 5.0,
+        "ComparisonOperator": "GreaterThanOrEqualToThreshold",
+        "AlarmActions": [
+            "arn:aws:sns:us-east-2:325657596892:obs-oncall"
+        ]
+    },
+    {
+        "AlarmName": "App-ErrorCount",
+        "Namespace": "Custom/App",
+        "MetricName": "ErrorCount",
+        "Dimensions": [],
+        "Statistic": "Sum",
+        "Period": 300,
+        "EvaluationPeriods": 1,
+        "Threshold": 10.0,
+        "ComparisonOperator": "GreaterThanThreshold",
+        "AlarmActions": [
+            "arn:aws:sns:us-east-2:325657596892:obs-oncall"
+        ]
+    },
+    {
+        "AlarmName": "ECS-HighCPU",
+        "Namespace": "AWS/ECS",
+        "MetricName": "CPUUtilization",
+        "Dimensions": [
+            {
+                "Name": "ClusterName",
+                "Value": "obs-app-cluster"
+            },
+            {
+                "Name": "ServiceName",
+                "Value": "obs-app-service"
+            }
+        ],
+        "Statistic": "Average",
+        "Period": 300,
+        "EvaluationPeriods": 2,
+        "Threshold": 80.0,
+        "ComparisonOperator": "GreaterThanThreshold",
+        "AlarmActions": [
+            "arn:aws:sns:us-east-2:325657596892:obs-oncall"
+        ]
+    }
 ]

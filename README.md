@@ -1,54 +1,71 @@
+# Observability-as-a-Service: Centralized Monitoring, Logging, and Automated Response
+
 ## 1. Architecture & Design Decisions
 
 This project implements a production-style observability layer for a three-tier application (Web, App, Data) on AWS.
 
-**Region Choice:** We deployed in `us-east-2`, the course region. *In a production environment for the Kenyan company, we would select `af-south-1` (Cape Town) to minimize latency.*
+**Region choice:** deployed in `us-east-2`, the course region. In production for the Kenyan company we would select `af-south-1` (Cape Town) to minimize latency.
 
-**Architecture Diagram:**
-![Architecture Diagram](docs/architecture-diagram.png)
+**Data flow:**
 
-**Data Flow:**
-* **Web Tier (EC2):** The CloudWatch Agent collects system metrics (CPU, memory, disk) and ships Apache access/error logs to CloudWatch (`/web/ec2/httpd/*`).
-* **App Tier (ECS Fargate):** Container logs route to CloudWatch (`/ecs/obs-app-tier`) via the `awslogs` driver. An X-Ray sidecar container is deployed for request tracing.
-* **Data Tier (RDS MySQL):** Configured with error and slow-query log exports, Enhanced Monitoring, and Performance Insights.
-* **Centralized Logging:** Subscription filters on all key log groups stream data via Kinesis Data Firehose into an S3 bucket (`obs-longterm-logs-*`) for durable, long-term storage.
-* **Alerting & Automation:** CloudWatch Alarms trigger EventBridge, which invokes the `obs-remediation-fn` Lambda to automate remediation and publish SNS notifications.
+- **Web tier (EC2):** the CloudWatch Agent collects system metrics (CPU, memory, disk) and ships Apache access and error logs to CloudWatch (`/web/ec2/httpd/*`).
+- **App tier (ECS Fargate):** container logs route to CloudWatch (`/ecs/obs-app-tier`) via the `awslogs` driver. An X-Ray sidecar container is deployed for request tracing.
+- **Data tier (RDS MySQL):** error and slow-query log exports, Enhanced Monitoring and Performance Insights (see `scripts/rds-config.json`).
+- **Centralized logging:** subscription filters on the key log groups stream data through Kinesis Data Firehose into an S3 bucket (`obs-longterm-logs-*`) for long-term storage.
+- **Alerting and automation:** CloudWatch Alarms trigger EventBridge (`scripts/eventbridge-rule.json`), which invokes the `obs-remediation-fn` Lambda to remediate and publish SNS notifications.
+
+**Repository layout:** `lambda/` (remediation function), `scripts/` (infrastructure JSON and agent config), `docs/` (screenshots).
+
+![ECS app tier](docs/ecs.png)
 
 ## 2. Auditing & Analysis
 
-We saved the `DetectErrorSpikes` query in CloudWatch Logs Insights:
+The `DetectErrorSpikes` query is saved in CloudWatch Logs Insights:
+
 ```sql
 fields @timestamp, @message
 | filter @message like /ERROR/
 | stats count(*) as error_count by bin(5m) as time_bucket
 | sort time_bucket desc
-What it finds: This query groups application errors into 5-minute buckets, allowing engineers to pinpoint the exact window of an error spike. We correlate these spikes with ALB 5xx alarms and RDS slow-query logs. X-Ray traces provide latency breakdowns across the app tier.
+```
 
-3. Alarms and Automated Actions Tested
-We created three CloudWatch Alarms, all wired to EventBridge and the Lambda function.
+**What it finds:** it groups application errors into 5-minute buckets, so engineers can pinpoint the exact window of an error spike and compare it with ALB 5xx alarms and RDS slow-query logs.
 
-Alarm Name	Threshold	Dimensions	Automated Action
-ECS-HighCPU	CPU > 80% for 10 min	Cluster/Service	Lambda forces a new ECS deployment. SNS email sent.
-ALB-High5xxRate	5xx Count >= 5 in 5 min	LoadBalancer	Lambda tags running EC2 instances as investigate=true. SNS sent.
-App-ErrorCount	Errors > 10 in 5 min	Custom Log Metric	Lambda logs the incident and sends SNS email to on-call.
-Mock Failure Test Results:
+![Saved Logs Insights query](docs/insights.png)
 
-Test 1: App-ErrorCount Alarm
-We executed a mock failure test by injecting 15 manual ERROR log events directly into the /ecs/obs-app-tier log group (as seen in docs/logstreams.png). Within 2 minutes:
+## 3. Alarms and Automated Actions
 
-The metric filter registered the errors.
+| Alarm | Threshold | Dimensions | Automated action |
+|---|---|---|---|
+| ECS-HighCPU | CPU > 80% for 10 min | Cluster / Service | Lambda forces a new ECS deployment; SNS email |
+| ALB-High5xxRate | 5xx count >= 5 in 5 min | LoadBalancer | Lambda tags running EC2 instances `investigate=true`; SNS email |
+| App-ErrorCount | Errors > 10 in 5 min | Custom log metric | Lambda logs the incident; SNS email to on-call |
 
-App-ErrorCount transitioned to ALARM (see docs/alarm.png).
+All three alarms are matched by an EventBridge rule (state = ALARM) that invokes the Lambda. The Lambda skips non-ALARM states.
 
-EventBridge triggered the Lambda (see docs/lambda.png).
+### Mock failure tests
 
-SNS delivered the alert email (see docs/email.png).
+**Test 1: App-ErrorCount.** We injected 15 manual ERROR log events into the `/ecs/obs-app-tier` log group. Within about 2 minutes the metric filter registered the errors, App-ErrorCount moved to ALARM, EventBridge invoked the Lambda, and SNS delivered the email.
 
-The CloudWatch Dashboard clearly shows the incident window (see docs/dashboard.png).
+![Injected log events](docs/logstreams.png)
+![Alarm state](docs/alarm.png)
+![Lambda invocation](docs/lambda.png)
+![SNS alert email](docs/email.png)
 
-4. Lessons Learned & Improvements
-Enhanced Monitoring & PI: Enabled on the RDS instance to satisfy the rubric, though we used db.t3.small due to class restrictions.
+**Tests 2 and 3: ECS-HighCPU and ALB-High5xxRate.** Both alarms were driven into ALARM as mock tests. The alarm history shows each OK to ALARM to OK transition and the SNS action executing.
 
-Firehose Coverage: Subscription filters were added for the ECS, EC2 web, and RDS log groups to ensure all key logs are centralized.
+![Alarms in ALARM state](docs/alarms-1.png)
+![ECS-HighCPU alarm history](docs/alarms-history.png)
 
-Improvements Next Time: Add CloudWatch Composite Alarms to reduce noise. Add an Athena table over the S3 logs to allow auditors to run SQL against long-term logs. Use infrastructure-as-code (Terraform) to deploy the full stack.
+### Dashboard
+
+The CloudWatch dashboard shows ALB requests and 5xx, ECS CPU and memory, RDS connections and latency, and an alarm overview. The incident window is visible, with App-ErrorCount in ALARM.
+
+![CloudWatch dashboard](docs/dashboard.png)
+
+## 4. Lessons Learned & Improvements
+
+- **Enhanced Monitoring and Performance Insights** are enabled on the RDS instance (`db.t3.small`, due to class restrictions).
+- **Firehose coverage:** subscription filters were defined for the ECS, EC2 web and RDS log groups so all key logs are centralized.
+- **Duplicate notifications:** the alarms notify SNS directly and through EventBridge and the Lambda, which can send two emails per event. Next time use a single path.
+- **Next improvements:** add CloudWatch composite alarms to reduce noise, add an Athena table over the S3 logs so auditors can query long-term logs with SQL, and deploy the full stack with infrastructure as code (Terraform or CloudFormation).
