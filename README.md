@@ -69,3 +69,38 @@ The CloudWatch dashboard shows ALB requests and 5xx, ECS CPU and memory, RDS con
 - **Firehose coverage:** subscription filters were defined for the ECS, EC2 web and RDS log groups so all key logs are centralized.
 - **Duplicate notifications:** the alarms notify SNS directly and through EventBridge and the Lambda, which can send two emails per event. Next time use a single path.
 - **Next improvements:** add CloudWatch composite alarms to reduce noise, add an Athena table over the S3 logs so auditors can query long-term logs with SQL, and deploy the full stack with infrastructure as code (Terraform or CloudFormation).
+
+## 5. Additional Evidence
+
+### Collection layer
+**CloudWatch Agent custom metrics (CPU and memory, namespace `CWAgent/WebTier`)**
+![CW agent metrics](docs/cw-agent-metrics.png)
+
+**Apache access logs from the web tier**
+![Web logs](docs/web-logs.png)
+
+**X-Ray daemon sidecar in the ECS task definition**
+![ECS task definition](docs/ecs-task-def.png)
+
+**RDS configuration and monitoring**
+![RDS config](docs/rds-config.png)
+
+**RDS error log group**
+![RDS logs](docs/rds-logs.png)
+
+### Long-term storage
+**Subscription filter streaming `/ecs/obs-app-tier` to Firehose**
+![Subscription filter](docs/subscription-filter.png)
+
+**Firehose delivering to the S3 long-term bucket**
+![S3 logs](docs/s3-logs.png)
+
+### Automated remediation
+**Lambda invocations triggered by alarms**
+![Lambda invocations](docs/lambda-invocations.png)
+
+**ECS-HighCPU: forced new deployment**
+![ECS deployment](docs/ecs-deployment.png)
+
+**ALB-High5xxRate: EC2 tagged `investigate=true`**
+![EC2 tag](docs/ec2-tag.png)
