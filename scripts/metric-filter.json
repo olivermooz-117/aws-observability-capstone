@@ -1,0 +1,13 @@
+{
+  "filterName": "ErrorCountFilter",
+  "logGroupName": "/ecs/obs-app-tier",
+  "filterPattern": "ERROR",
+  "metricTransformations": [
+    {
+      "metricName": "ErrorCount",
+      "metricNamespace": "Custom/App",
+      "metricValue": "1",
+      "defaultValue": 0
+    }
+  ]
+}

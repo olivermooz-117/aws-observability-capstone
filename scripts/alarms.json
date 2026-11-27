@@ -1,0 +1,32 @@
+[
+  {
+    "AlarmName": "ECS-HighCPU",
+    "MetricName": "CPUUtilization",
+    "Namespace": "AWS/ECS",
+    "Statistic": "Average",
+    "Period": 300,
+    "EvaluationPeriods": 2,
+    "Threshold": 80.0,
+    "ComparisonOperator": "GreaterThanThreshold"
+  },
+  {
+    "AlarmName": "App-ErrorCount",
+    "MetricName": "ErrorCount",
+    "Namespace": "Custom/App",
+    "Statistic": "Sum",
+    "Period": 300,
+    "EvaluationPeriods": 1,
+    "Threshold": 10.0,
+    "ComparisonOperator": "GreaterThanThreshold"
+  },
+  {
+    "AlarmName": "ALB-High5xxRate",
+    "MetricName": "HTTPCode_ELB_5XX_Count",
+    "Namespace": "AWS/ApplicationELB",
+    "Statistic": "Sum",
+    "Period": 300,
+    "EvaluationPeriods": 1,
+    "Threshold": 5.0,
+    "ComparisonOperator": "GreaterThanOrEqualToThreshold"
+  }
+]

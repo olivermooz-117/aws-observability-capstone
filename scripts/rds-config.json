@@ -1,0 +1,11 @@
+{
+  "DBInstanceIdentifier": "obs-mysql-db",
+  "DBInstanceClass": "db.t3.micro",
+  "Engine": "mysql",
+  "AllocatedStorage": 20,
+  "MasterUsername": "admin",
+  "BackupRetentionPeriod": 1,
+  "MultiAZ": false,
+  "PubliclyAccessible": true,
+  "EnabledCloudwatchLogsExports": ["error", "slowquery"]
+}
