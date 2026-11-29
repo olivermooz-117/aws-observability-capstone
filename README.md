@@ -15,7 +15,7 @@ This project implements a production-style observability layer for a three-tier 
 - **Web tier (EC2):** The CloudWatch Agent collects system metrics (CPU, memory, and disk) and ships Apache access and error logs to CloudWatch (`/web/ec2/httpd/*`).
 - **App tier (ECS Fargate):** Container logs are sent to CloudWatch (`/ecs/obs-app-tier`) through the `awslogs` driver. An X-Ray sidecar container is deployed for request tracing.
 - **Data tier (RDS MySQL):** Exports error and slow-query logs to CloudWatch and uses Enhanced Monitoring with a 60-second interval. Performance Insights is disabled in the current configuration (see `scripts/rds-config.json`).
-- **Centralized logging:** Subscription filters on the key log groups stream data through Kinesis Data Firehose into an S3 bucket (`obs-longterm-logs-*`) for long-term storage.
+- **Centralized logging:** A subscription filter on the ECS app-tier log group (`/ecs/obs-app-tier`) streams data through Kinesis Data Firehose into an S3 bucket (`obs-longterm-logs-*`) for long-term storage.
 - **Alerting and automation:** CloudWatch Alarms trigger an EventBridge rule (`scripts/eventbridge-rule.json`), which invokes the `obs-remediation-fn` Lambda function to perform automated actions and publish SNS notifications.
 
 **Repository layout:** `lambda/` (remediation function), `scripts/` (infrastructure JSON and agent configuration), `docs/` (screenshots), and `architecture/` (architecture diagram).
@@ -74,7 +74,7 @@ The CloudWatch dashboard shows ALB requests and 5xx errors, ECS CPU and memory u
 ## 4. Lessons Learned & Improvements
 
 - **RDS monitoring:** Enhanced Monitoring is enabled with a 60-second interval. Performance Insights is disabled in the current configuration. Enabling additional database performance analysis would be a useful future improvement, subject to instance-class and service availability.
-- **Firehose coverage:** Subscription filters were defined for the ECS, EC2 web, and RDS log groups so key application and infrastructure logs can be centralized.
+- **Firehose coverage:** The subscription filter `all-to-firehose` was deployed and verified on `/ecs/obs-app-tier`, and the delivered objects are visible in the S3 long-term bucket. The web-tier and RDS log groups were not subscribed in this run, so extending the same filter to `/web/ec2/httpd/*` and `/aws/rds/instance/obs-mysql-db/error` is a next step. The Firehose stream was removed after testing to avoid cost.
 - **ECS remediation:** The Lambda function uses `forceNewDeployment=True` to trigger a new ECS service deployment. This does not directly restart a specific task.
 - **Duplicate notifications:** CloudWatch alarms have direct SNS notification actions, while EventBridge also invokes Lambda, which can publish to SNS. This can produce duplicate emails for the same incident. A production implementation should use one notification path.
 - **ALB alarm interpretation:** The ALB alarm uses a 5xx error count threshold, not a percentage-based error rate. A future improvement would be to use an error-rate metric or a ratio of 5xx responses to total requests.

@@ -1,11 +1,10 @@
 {
+  "filterName": "all-to-firehose",
+  "filterPattern": "",
   "logGroups": [
-    "/ecs/obs-app-tier",
-    "/web/ec2/httpd/access",
-    "/web/ec2/httpd/error",
-    "/aws/rds/instance/obs-mysql-db/error",
-    "/aws/rds/instance/obs-mysql-db/slowquery"
+    "/ecs/obs-app-tier"
   ],
   "destinationArn": "arn:aws:firehose:us-east-2:325657596892:deliverystream/obs-logs-firehose",
-  "roleArn": "arn:aws:iam::325657596892:role/CWLtoFirehoseRole"
+  "roleArn": "arn:aws:iam::325657596892:role/CWLtoFirehoseRole",
+  "note": "Deployed and verified on the ECS app-tier log group. The stream was removed after testing to stop billing. The web and RDS log groups are a documented next step."
 }
