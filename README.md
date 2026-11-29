@@ -6,7 +6,7 @@
 
 ![AWS Observability Architecture](architecture/architecture-diagram.png)
 
-This project implements a production-style observability layer for a three-tier application (Web, App, Data) on AWS. The ALB routes to two target groups: `obs-web-targets` (EC2 web tier) and `obs-ecs-targets` (ECS Fargate app tier).
+This project implements a production-style observability layer for a three-tier application (Web, App, Data) on AWS. The ALB routes to two target groups: `obs-web-targets` (EC2 web tier) and `obs-ecs-targets` (ECS Fargate app tier). The ALB routes to two target groups: `obs-web-targets` (EC2 web tier) and `obs-ecs-targets` (ECS Fargate app tier).
 
 **Region choice:** Deployed in `us-east-2` for the course. For production workloads serving a Kenyan company, `af-south-1` (Cape Town) would be a candidate region to reduce latency for users in the region, subject to service availability, cost, and compliance requirements.
 
