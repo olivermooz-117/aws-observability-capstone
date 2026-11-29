@@ -96,10 +96,6 @@ The CloudWatch dashboard shows ALB requests and 5xx errors, ECS CPU and memory u
 
 ![ECS task definition](docs/ecs-task-def.png)
 
-**RDS configuration and monitoring**
-
-![RDS config](docs/rds-config.png)
-
 **RDS error log group**
 
 ![RDS logs](docs/rds-logs.png)
